@@ -1,0 +1,24 @@
+{
+  "name": "pg-stays-platform",
+  "version": "1.0.0",
+  "description": "A modern PG/Hostel stays discovery platform",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "keywords": [
+    "pg",
+    "hostel",
+    "accommodation",
+    "stays"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

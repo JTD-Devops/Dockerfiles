@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub - Best Restaurant Platform</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <span>FoodieHub</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#restaurants">Restaurants</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Discover the <span class="highlight">Best Restaurants</span> in Town</h1>
+            <p>Explore cuisines, read reviews, and order from top-rated restaurants near you</p>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search for restaurants or cuisines..." onkeyup="searchRestaurants()">
+            </div>
+        </div>
+    </section>
+
+    <!-- Filters Section -->
+    <section class="filters-section">
+        <div class="container">
+            <div class="filters-card">
+                <div class="filter-group">
+                    <label><i class="fas fa-utensils"></i> Cuisine</label>
+                    <select id="cuisineFilter" onchange="applyFilters()">
+                        <option value="all">All Cuisines</option>
+                        <option value="Indian">Indian</option>
+                        <option value="Italian">Italian</option>
+                        <option value="Japanese">Japanese</option>
+                        <option value="Chinese">Chinese</option>
+                        <option value="American">American</option>
+                        <option value="Mexican">Mexican</option>
+                        <option value="Healthy">Healthy</option>
+                        <option value="Cafe">Cafe</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-leaf"></i> Dietary</label>
+                    <select id="vegFilter" onchange="applyFilters()">
+                        <option value="false">All</option>
+                        <option value="true">Vegetarian Only</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-clock"></i> Status</label>
+                    <select id="openFilter" onchange="applyFilters()">
+                        <option value="false">All Restaurants</option>
+                        <option value="true">Open Now</option>
+                    </select>
+                </div>
+                <button class="reset-btn" onclick="resetFilters()">
+                    <i class="fas fa-undo-alt"></i> Reset
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Restaurants Section -->
+    <section id="restaurants" class="restaurants-section">
+        <div class="container">
+            <h2 class="section-title">Popular <span class="highlight">Restaurants</span></h2>
+            <div class="restaurants-grid" id="restaurantsGrid">
+                <div class="loading">Loading delicious restaurants...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Restaurant Modal -->
+    <div id="restaurantModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+        <div class="container">
+            <h2 class="section-title">Get in <span class="highlight">Touch</span></h2>
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h3>Have questions or feedback?</h3>
+                    <p>We're here to help you find the perfect dining experience.</p>
+                    <div class="info-item">
+                        <i class="fas fa-phone-alt"></i>
+                        <div>
+                            <h4>Call Us</h4>
+                            <p>+91 98765 43210</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <h4>Email Us</h4>
+                            <p>hello@foodiehub.com</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <h4>Visit Us</h4>
+                            <p>Mumbai, India</p>
+                        </div>
+                    </div>
+                </div>
+                <form class="contact-form" id="contactForm">
+                    <input type="text" placeholder="Your Name" id="contactName" required>
+                    <input type="email" placeholder="Your Email" id="contactEmail" required>
+                    <input type="tel" placeholder="Phone Number" id="contactPhone">
+                    <textarea rows="4" placeholder="Your Message" id="contactMessage" required></textarea>
+                    <button type="submit">Send Message <i class="fas fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 FoodieHub. All rights reserved. | Delivering happiness since 2024</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentRestaurants = [];
+
+        // Load restaurants on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadRestaurants();
+            
+            // Contact form submission
+            document.getElementById('contactForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = {
+                    name: document.getElementById('contactName').value,
+                    email: document.getElementById('contactEmail').value,
+                    phone: document.getElementById('contactPhone').value,
+                    message: document.getElementById('contactMessage').value
+                };
+                
+                try {
+                    const response = await fetch('/api/contact', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                    const data = await response.json();
+                    alert(data.message);
+                    e.target.reset();
+                } catch (error) {
+                    alert('Failed to send message. Please try again.');
+                }
+            });
+            
+            // Modal close functionality
+            const modal = document.getElementById('restaurantModal');
+            const span = document.getElementsByClassName('close')[0];
+            span.onclick = function() {
+                modal.style.display = "none";
+            }
+            window.onclick = function(event) {
+                if (event.target == modal) {
+                    modal.style.display = "none";
+                }
+            }
+        });
+
+        async function loadRestaurants() {
+            try {
+                const response = await fetch('/api/restaurants');
+                currentRestaurants = await response.json();
+                displayRestaurants(currentRestaurants);
+            } catch (error) {
+                document.getElementById('restaurantsGrid').innerHTML = '<div class="error">Failed to load restaurants. Please refresh the page.</div>';
+            }
+        }
+
+        async function applyFilters() {
+            const cuisine = document.getElementById('cuisineFilter').value;
+            const vegOnly = document.getElementById('vegFilter').value;
+            const openNow = document.getElementById('openFilter').value;
+            const search = document.getElementById('searchInput').value;
+            
+            let url = '/api/restaurants?';
+            if (cuisine) url += `cuisine=${cuisine}&`;
+            if (vegOnly) url += `veg_only=${vegOnly}&`;
+            if (openNow) url += `open_now=${openNow}&`;
+            if (search) url += `search=${search}&`;
+            
+            try {
+                const response = await fetch(url);
+                const restaurants = await response.json();
+                displayRestaurants(restaurants);
+            } catch (error) {
+                console.error('Error applying filters:', error);
+            }
+        }
+
+        async function searchRestaurants() {
+            await applyFilters();
+        }
+
+        function resetFilters() {
+            document.getElementById('cuisineFilter').value = 'all';
+            document.getElementById('vegFilter').value = 'false';
+            document.getElementById('openFilter').value = 'false';
+            document.getElementById('searchInput').value = '';
+            applyFilters();
+        }
+
+        function displayRestaurants(restaurants) {
+            const grid = document.getElementById('restaurantsGrid');
+            if (restaurants.length === 0) {
+                grid.innerHTML = '<div class="no-results">No restaurants found matching your criteria. <i class="fas fa-sad-tear"></i></div>';
+                return;
+            }
+            
+            grid.innerHTML = restaurants.map(restaurant => `
+                <div class="restaurant-card" onclick="showRestaurantDetails(${restaurant.id})">
+                    <div class="restaurant-image">
+                        <img src="${restaurant.image}" alt="${restaurant.name}">
+                        ${!restaurant.is_open ? '<div class="closed-badge">Closed</div>' : '<div class="open-badge">Open</div>'}
+                    </div>
+                    <div class="restaurant-content">
+                        <h3>${restaurant.name}</h3>
+                        <div class="rating">
+                            <i class="fas fa-star"></i>
+                            <span>${restaurant.rating}</span>
+                            <span class="cuisine-type">${restaurant.cuisine}</span>
+                        </div>
+                        <div class="location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>${restaurant.location}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="price-range">${restaurant.price_range}</span>
+                            <span class="delivery-time"><i class="fas fa-motorcycle"></i> ${restaurant.delivery_time}</span>
+                        </div>
+                        <div class="features">
+                            ${restaurant.features.slice(0, 3).map(feature => `<span class="feature">${feature}</span>`).join('')}
+                        </div>
+                        <button class="order-btn" ${!restaurant.is_open ? 'disabled' : ''}>
+                            ${restaurant.is_open ? 'View Menu & Order' : 'Currently Closed'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function showRestaurantDetails(id) {
+            try {
+                const response = await fetch(`/api/restaurants/${id}`);
+                const restaurant = await response.json();
+                
+                const modalBody = document.getElementById('modalBody');
+                modalBody.innerHTML = `
+                    <div class="modal-restaurant">
+                        <img src="${restaurant.image}" alt="${restaurant.name}" class="modal-image">
+                        <h2>${restaurant.name}</h2>
+                        <div class="modal-info">
+                            <span><i class="fas fa-star"></i> ${restaurant.rating}</span>
+                            <span><i class="fas fa-map-marker-alt"></i> ${restaurant.location}</span>
+                            <span><i class="fas fa-clock"></i> ${restaurant.delivery_time}</span>
+                        </div>
+                        <h3>Menu</h3>
+                        <div class="menu-items">
+                            ${restaurant.menu.map(item => `
+                                <div class="menu-item">
+                                    <div class="menu-item-info">
+                                        <h4>${item.name} ${item.popular ? '<span class="popular-badge">Popular</span>' : ''}</h4>
+                                        <p>${item.veg ? '<i class="fas fa-leaf green"></i> Veg' : '<i class="fas fa-drumstick-bite red"></i> Non-Veg'}</p>
+                                    </div>
+                                    <div class="menu-item-price">
+                                        ₹${item.price}
+                                        <button class="add-to-cart" onclick="placeOrder(${restaurant.id}, '${item.name}', ${item.price})">Add</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('restaurantModal').style.display = "block";
+            } catch (error) {
+                alert('Failed to load restaurant details');
+            }
+        }
+
+        async function placeOrder(restaurantId, itemName, price) {
+            const orderData = {
+                restaurant_id: restaurantId,
+                items: [{ name: itemName, price: price, quantity: 1 }],
+                total: price,
+                timestamp: new Date().toISOString()
+            };
+            
+            try {
+                const response = await fetch('/api/order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+                const data = await response.json();
+                alert(`✅ ${data.message}\nOrder ID: ${data.order_id}\nItem: ${itemName}\nAmount: ₹${price}`);
+                document.getElementById('restaurantModal').style.display = "none";
+            } catch (error) {
+                alert('Failed to place order. Please try again.');
+            }
+        }
+    </script>
+</body>
+</html>

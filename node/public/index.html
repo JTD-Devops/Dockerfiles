@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PG Stays - Find Your Perfect Hostel & PG Accommodation</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-building"></i>
+                <span>PG Stays</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#listings">Stays</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Find Your Perfect <span class="highlight">PG or Hostel</span></h1>
+            <p>Safe, comfortable, and affordable accommodations for students and professionals</p>
+            <button class="cta-button" onclick="document.getElementById('listings').scrollIntoView({behavior: 'smooth'})">
+                Explore Stays <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- Filters Section -->
+    <section class="filters-section">
+        <div class="container">
+            <div class="filters-card">
+                <div class="filter-group">
+                    <label><i class="fas fa-home"></i> Property Type</label>
+                    <select id="typeFilter">
+                        <option value="all">All Properties</option>
+                        <option value="PG">PG</option>
+                        <option value="Hostel">Hostel</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-rupee-sign"></i> Min Price</label>
+                    <input type="number" id="minPrice" placeholder="Min Price" step="1000">
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-rupee-sign"></i> Max Price</label>
+                    <input type="number" id="maxPrice" placeholder="Max Price" step="1000">
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-check-circle"></i> Availability</label>
+                    <select id="availableFilter">
+                        <option value="false">All</option>
+                        <option value="true">Available Only</option>
+                    </select>
+                </div>
+                <button class="filter-btn" onclick="applyFilters()">
+                    <i class="fas fa-search"></i> Apply Filters
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Listings Section -->
+    <section id="listings" class="listings-section">
+        <div class="container">
+            <h2 class="section-title">Available <span class="highlight">Stays</span></h2>
+            <div class="listings-grid" id="listingsGrid">
+                <!-- Listings will be loaded here dynamically -->
+                <div class="loading">Loading amazing stays for you...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+        <div class="container">
+            <h2 class="section-title">Get in <span class="highlight">Touch</span></h2>
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h3>Have questions?</h3>
+                    <p>Our team is here to help you find the perfect stay.</p>
+                    <div class="info-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <h4>Call Us</h4>
+                            <p>+91 98765 43210</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <h4>Email Us</h4>
+                            <p>support@pgstays.com</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <h4>Visit Us</h4>
+                            <p>Bangalore, India</p>
+                        </div>
+                    </div>
+                </div>
+                <form class="contact-form" id="contactForm">
+                    <input type="text" placeholder="Your Name" id="contactName" required>
+                    <input type="email" placeholder="Your Email" id="contactEmail" required>
+                    <input type="tel" placeholder="Phone Number" id="contactPhone">
+                    <textarea rows="4" placeholder="Your Message" id="contactMessage" required></textarea>
+                    <button type="submit">Send Message <i class="fas fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 PG Stays Platform. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Load listings on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadListings();
+            
+            // Contact form submission
+            document.getElementById('contactForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = {
+                    name: document.getElementById('contactName').value,
+                    email: document.getElementById('contactEmail').value,
+                    phone: document.getElementById('contactPhone').value,
+                    message: document.getElementById('contactMessage').value
+                };
+                
+                try {
+                    const response = await fetch('/api/contact', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                    const data = await response.json();
+                    alert(data.message);
+                    e.target.reset();
+                } catch (error) {
+                    alert('Failed to send message. Please try again.');
+                }
+            });
+        });
+
+        async function loadListings() {
+            try {
+                const response = await fetch('/api/listings');
+                const listings = await response.json();
+                displayListings(listings);
+            } catch (error) {
+                document.getElementById('listingsGrid').innerHTML = '<div class="error">Failed to load listings. Please refresh the page.</div>';
+            }
+        }
+
+        async function applyFilters() {
+            const type = document.getElementById('typeFilter').value;
+            const minPrice = document.getElementById('minPrice').value;
+            const maxPrice = document.getElementById('maxPrice').value;
+            const available = document.getElementById('availableFilter').value;
+            
+            let url = '/api/listings?';
+            if (type) url += `type=${type}&`;
+            if (minPrice) url += `minPrice=${minPrice}&`;
+            if (maxPrice) url += `maxPrice=${maxPrice}&`;
+            if (available) url += `available=${available}&`;
+            
+            try {
+                const response = await fetch(url);
+                const listings = await response.json();
+                displayListings(listings);
+            } catch (error) {
+                alert('Failed to apply filters');
+            }
+        }
+
+        function displayListings(listings) {
+            const grid = document.getElementById('listingsGrid');
+            if (listings.length === 0) {
+                grid.innerHTML = '<div class="no-results">No properties found matching your criteria.</div>';
+                return;
+            }
+            
+            grid.innerHTML = listings.map(listing => `
+                <div class="listing-card">
+                    <div class="listing-image">
+                        <img src="${listing.image}" alt="${listing.name}">
+                        ${!listing.available ? '<div class="unavailable-badge">Not Available</div>' : ''}
+                        <div class="listing-type">${listing.type}</div>
+                    </div>
+                    <div class="listing-content">
+                        <h3>${listing.name}</h3>
+                        <div class="rating">
+                            <i class="fas fa-star"></i>
+                            <span>${listing.rating}</span>
+                        </div>
+                        <div class="location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>${listing.location}</span>
+                        </div>
+                        <div class="price">
+                            <i class="fas fa-rupee-sign"></i>
+                            <span>${listing.price.toLocaleString()}<small>/month</small></span>
+                        </div>
+                        <div class="amenities">
+                            ${listing.amenities.slice(0, 3).map(amenity => `<span class="amenity">${amenity}</span>`).join('')}
+                            ${listing.amenities.length > 3 ? `<span class="amenity">+${listing.amenities.length - 3}</span>` : ''}
+                        </div>
+                        <button class="view-btn" ${!listing.available ? 'disabled' : ''} onclick="contactOwner(${listing.id}, '${listing.name}')">
+                            ${listing.available ? 'View Details' : 'Sold Out'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function contactOwner(id, name) {
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+            const messageBox = document.getElementById('contactMessage');
+            messageBox.value = `I'm interested in ${name} (ID: ${id}). Please share more details.`;
+            messageBox.focus();
+        }
+    </script>
+</body>
+</html>
